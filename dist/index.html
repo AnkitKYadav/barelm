@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>barelm: In-Browser WASM Inference</title>
+    <style>
+        body { font-family: monospace; background: #0d1117; color: #c9d1d9; padding: 2rem; margin: 0; }
+        .container { max-width: 800px; margin: 0 auto; }
+        textarea { width: 100%; height: 80px; background: #161b22; color: #58a6ff; border: 1px solid #30363d; padding: 10px; font-family: monospace; box-sizing: border-box; }
+        button { background: #238636; color: white; border: none; padding: 10px 20px; cursor: pointer; margin-top: 10px; font-family: monospace; font-weight: bold; }
+        button:disabled { background: #30363d; color: #8b949e; cursor: not-allowed; }
+        #status { margin: 10px 0; font-size: 0.9rem; color: #8b949e; }
+        #output { background: #161b22; border: 1px solid #30363d; padding: 15px; margin-top: 15px; white-space: pre-wrap; min-height: 120px; line-height: 1.5; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>barelm: In-Browser WASM Inference</h2>
+        <p>Zero-dependency pure C Transformer runtime with WebAssembly SIMD128 execution.</p>
+        <div id="status">Initializing WebAssembly Runtime...</div>
+        <textarea id="prompt">The capital of France is</textarea>
+        <button id="runBtn" onclick="runInference()" disabled>Run Inference</button>
+        <div id="output">Output stream will appear here...</div>
+    </div>
+    <script src="ui.js"></script>
+</body>
+</html>

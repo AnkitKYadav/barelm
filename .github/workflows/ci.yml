@@ -1,0 +1,44 @@
+name: Continuous Integration & Verification
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  native-build-and-test:
+    name: Build Native (${{ matrix.os }} - ${{ matrix.cc }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            cc: gcc
+            flags: "-fsanitize=address,undefined"
+          - os: macos-latest
+            cc: clang
+            flags: "-fsanitize=address,undefined"
+          - os: windows-latest
+            cc: cl
+            flags: ""
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: |
+          mkdir build
+          cd build
+          cmake .. -DCMAKE_BUILD_TYPE=Debug -DENABLE_SANITY=ON
+
+      - name: Compile Codebase
+        run: |
+          cd build
+          cmake --build . --config Debug
+
+      - name: Run Test Suite
+        run: |
+          cd build
+          ctest --output-on-failure

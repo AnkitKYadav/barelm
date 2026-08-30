@@ -1,0 +1,62 @@
+name: Deploy WebAssembly Showcase to GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up Emscripten Toolchain
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 3.1.58
+
+      - name: Verify Emscripten Installation
+        run: emcc -v
+
+      - name: Build WebAssembly Engine
+        run: |
+          mkdir build-wasm
+          cd build-wasm
+          emcmake cmake .. -DCMAKE_BUILD_TYPE=Release
+          cmake --build .
+
+      - name: Assemble Web Distribution Directory
+        run: |
+          mkdir -p dist
+          cp web/index.html dist/
+          cp web/ui.js dist/
+          cp web/worker.js dist/
+          cp build-wasm/barelm.js dist/
+          cp build-wasm/barelm.wasm dist/
+
+      - name: Upload GitHub Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/
+
+  deploy-pages:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build-wasm
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

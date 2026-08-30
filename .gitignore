@@ -1,0 +1,28 @@
+# Build Artifacts
+build/
+build-wasm/
+bin/
+*.so
+*.dylib
+*.dll
+*.exe
+
+# Large Model Weights (Keep .bin local)
+models/
+dist/model.bin
+*.bin
+*.safetensors
+
+# WASM build artifacts (rebuilt via CI)
+dist/barelm.js
+dist/barelm.wasm
+
+# Python Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# IDEs
+.vscode/
+.idea/
