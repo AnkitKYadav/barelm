@@ -48,8 +48,9 @@ void forward_transformer(BareLMContext *ctx, int token, int pos) {
         memcpy(&kv->v_cache[kv_offset], s->v, n_kv_heads * head_dim * sizeof(float));
 
         // Grouped-Query Multi-Head Attention
+        int h;
         #pragma omp parallel for schedule(static)
-        for (int h = 0; h < n_heads; ++h) {
+        for (h = 0; h < n_heads; ++h) {
             int kv_h = h / kv_mul;
             float *q_head = &s->q[h * head_dim];
             float *att_head = &s->att_scores[h * cfg->max_seq_len];

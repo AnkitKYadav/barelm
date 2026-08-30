@@ -5,6 +5,10 @@
 #include <stddef.h>
 #include "quant.h"
 
+#if defined(_MSC_VER) && !defined(__restrict__)
+#define __restrict__ __restrict
+#endif
+
 void gemv_q4_0(const BlockQ4_0 *__restrict__ w, const float *__restrict__ x, 
                float *__restrict__ y, int rows, int cols);
 
