@@ -26,24 +26,33 @@ jobs:
         with:
           version: 3.1.58
 
-      - name: Verify Emscripten Installation
-        run: emcc -v
-
-      - name: Build WebAssembly Engine
+      - name: Compile WASM Engine
         run: |
-          mkdir build-wasm
-          cd build-wasm
-          emcmake cmake .. -DCMAKE_BUILD_TYPE=Release
-          cmake --build .
+          mkdir -p dist
+          emcc -O3 \
+            src/arena.c \
+            src/mmap_loader.c \
+            src/quant.c \
+            src/kernels_avx2.c \
+            src/tokenizer.c \
+            src/nn.c \
+            -Iinclude \
+            -msimd128 \
+            -s WASM=1 \
+            -s ALLOW_MEMORY_GROWTH=1 \
+            -s ALLOW_TABLE_GROWTH=1 \
+            -s MAXIMUM_MEMORY=2147483648 \
+            -s INITIAL_MEMORY=536870912 \
+            -s EXPORTED_FUNCTIONS="['_barelm_init','_barelm_free','_barelm_generate','_malloc','_free']" \
+            -s EXPORTED_RUNTIME_METHODS="['ccall','cwrap','FS','UTF8ToString','addFunction','removeFunction']" \
+            -s RESERVED_FUNCTION_POINTERS=20 \
+            -o dist/barelm.js
 
       - name: Assemble Web Distribution Directory
         run: |
-          mkdir -p dist
           cp web/index.html dist/
           cp web/ui.js dist/
           cp web/worker.js dist/
-          cp build-wasm/barelm.js dist/
-          cp build-wasm/barelm.wasm dist/
 
       - name: Upload GitHub Pages Artifact
         uses: actions/upload-pages-artifact@v3
