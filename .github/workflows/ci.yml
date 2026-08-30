@@ -41,4 +41,4 @@ jobs:
       - name: Run Test Suite
         run: |
           cd build
-          ctest --output-on-failure
+          ctest --output-on-failure -C Debug
