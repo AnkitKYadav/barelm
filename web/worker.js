@@ -10,7 +10,7 @@ let ctx = null;
 let callbackPtr = null;
 
 onmessage = async (e) => {
-    const { action, prompt, modelUrl } = e.data;
+    const { action, prompt, modelUrl, buffer } = e.data;
 
     if (action === 'load') {
         try {
@@ -18,8 +18,8 @@ onmessage = async (e) => {
             const response = await fetch(modelUrl);
             if (!response.ok) throw new Error(`HTTP ${response.status}: Failed to fetch ${modelUrl}`);
 
-            const buffer = await response.arrayBuffer();
-            const data = new Uint8Array(buffer);
+            const arrayBuf = await response.arrayBuffer();
+            const data = new Uint8Array(arrayBuf);
 
             postMessage({ status: 'status', message: 'Mounting weights to virtual memory...' });
             Module.FS.writeFile('/model.bin', data);
@@ -31,6 +31,19 @@ onmessage = async (e) => {
         } catch (err) {
             postMessage({ status: 'error', message: err.message });
         }
+    } else if (action === 'load_buffer') {
+        try {
+            postMessage({ status: 'status', message: 'Mounting uploaded file to virtual memory...' });
+            const data = new Uint8Array(buffer);
+            Module.FS.writeFile('/model.bin', data);
+
+            ctx = Module.ccall('barelm_init', 'number', ['string'], ['/model.bin']);
+            if (!ctx) throw new Error('barelm_init returned NULL pointer');
+
+            postMessage({ status: 'loaded', message: 'Custom model loaded and ready for inference.' });
+        } catch (err) {
+            postMessage({ status: 'error', message: err.message });
+        }
     } else if (action === 'generate') {
         if (!ctx) {
             postMessage({ status: 'error', message: 'Model is not initialized.' });
@@ -39,7 +52,6 @@ onmessage = async (e) => {
 
         try {
             if (!callbackPtr) {
-                // 'vii' = void return (v), int tokenPtr (i), int userData (i)
                 callbackPtr = Module.addFunction((tokenPtr, userData) => {
                     const str = Module.UTF8ToString(tokenPtr);
                     postMessage({ status: 'token', token: str });

@@ -12,12 +12,18 @@
         button:disabled { background: #30363d; color: #8b949e; cursor: not-allowed; }
         #status { margin: 10px 0; font-size: 0.9rem; color: #8b949e; }
         #output { background: #161b22; border: 1px solid #30363d; padding: 15px; margin-top: 15px; white-space: pre-wrap; min-height: 120px; line-height: 1.5; }
+        .file-upload { margin: 10px 0; font-size: 0.85rem; }
+        input[type="file"] { color: #8b949e; }
     </style>
 </head>
 <body>
     <div class="container">
         <h2>barelm: In-Browser WASM Inference</h2>
         <p>Zero-dependency pure C Transformer runtime with WebAssembly SIMD128 execution.</p>
+        <div class="file-upload">
+            <label>Load local .bin model: </label>
+            <input type="file" id="modelFile" accept=".bin" onchange="loadLocalModel(event)">
+        </div>
         <div id="status">Initializing WebAssembly Runtime...</div>
         <textarea id="prompt">The capital of France is</textarea>
         <button id="runBtn" onclick="runInference()" disabled>Run Inference</button>

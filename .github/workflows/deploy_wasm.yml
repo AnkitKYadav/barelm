@@ -21,6 +21,23 @@ jobs:
       - name: Checkout Source Code
         uses: actions/checkout@v4
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python Conversion Dependencies
+        run: |
+          pip install --upgrade pip
+          pip install "numpy<2.0.0" torch transformers safetensors huggingface_hub
+
+      - name: Convert and Quantize Model for WASM Showcase
+        run: |
+          mkdir -p dist
+          python scripts/convert_hf_to_barelm.py \
+            --model-id HuggingFaceTB/SmolLM-135M \
+            --out dist/model.bin
+
       - name: Set up Emscripten Toolchain
         uses: mymindstorm/setup-emsdk@v14
         with:
@@ -28,7 +45,6 @@ jobs:
 
       - name: Compile WASM Engine
         run: |
-          mkdir -p dist
           emcc -O3 \
             src/arena.c \
             src/mmap_loader.c \
